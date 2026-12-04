@@ -1,28 +1,30 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <base href="/portfolio/">
   <script>
     (function () {
+      var proto = window.location.protocol;
       var p = window.location.pathname;
-      var base = document.querySelector('base') || document.createElement('base');
-      if (p.indexOf('/portfolio') === 0) {
-        base.setAttribute('href', '/portfolio/');
-      } else {
-        base.setAttribute('href', '/');
-      }
-      if (!base.parentNode) document.head.prepend(base);
+      if (proto !== 'file:') {
+        // Only set <base href="/portfolio/"> when served under the GitHub Pages /portfolio subpath
+        // so deep 404 SPA fallbacks resolve assets cleanly without breaking file:// or subpath dev servers.
+        if (p === '/portfolio' || p.indexOf('/portfolio/') === 0) {
+          var base = document.querySelector('base') || document.createElement('base');
+          base.setAttribute('href', '/portfolio/');
+          if (!base.parentNode) document.head.prepend(base);
+        }
 
-      // Clean unregister of legacy Flutter service workers & caches
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.getRegistrations().then(function(regs) {
-          for (var r of regs) r.unregister();
-        });
-      }
-      if ('caches' in window) {
-        caches.keys().then(function(names) {
-          for (var n of names) caches.delete(n);
-        });
+        // Clean unregister of legacy Flutter service workers & caches
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.getRegistrations().then(function (regs) {
+            for (var r of regs) r.unregister();
+          }).catch(function () {});
+        }
+        if ('caches' in window) {
+          caches.keys().then(function (names) {
+            for (var n of names) caches.delete(n);
+          }).catch(function () {});
+        }
       }
     })();
   </script>
@@ -36,9 +38,9 @@
   <!-- Primary SEO Meta Tags -->
   <title>Victor Pham | Senior QA Engineer</title>
   <meta name="title" content="Victor Pham | Senior QA Engineer">
-  <meta name="description" content="Portfolio of Victor Pham (Pham Hoai Linh) – Senior Quality Assurance Engineer &amp; Test Lead with over 7 years optimizing test strategies, leading QA teams, and architecting scalable automation frameworks.">
-  <meta name="keywords" content="Victor Pham, Pham Hoai Linh, Senior QA Engineer, Test Lead, QA Lead, Software Testing, Test Automation, Selenium, Cypress, Appium, Detox, Flutter, JMeter, Postman, AUTOSAR, ASPICE, Cantata, ISTQB, Full-Stack QA">
-  <meta name="author" content="Victor Pham (Pham Hoai Linh)">
+  <meta name="description" content="Portfolio of Victor Pham (Pham Hoang Long) – Senior Quality Assurance Engineer &amp; Test Lead with over 7 years optimizing test strategies, leading QA teams, and architecting scalable automation frameworks.">
+  <meta name="keywords" content="Victor Pham, Pham Hoang Long, Senior QA Engineer, Test Lead, QA Lead, Software Testing, Test Automation, Selenium, Cypress, Appium, Detox, Flutter, JMeter, Postman, AUTOSAR, ASPICE, Cantata, ISTQB, Full-Stack QA">
+  <meta name="author" content="Victor Pham (Pham Hoang Long)">
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
   <link rel="canonical" href="https://victorpham1995.github.io/portfolio/">
 
@@ -73,9 +75,9 @@
         "@type": "Person",
         "@id": "https://victorpham1995.github.io/portfolio/#person",
         "name": "Victor Pham",
-        "alternateName": "Pham Hoai Linh",
+        "alternateName": "Pham Hoang Long",
         "jobTitle": "Senior Quality Assurance Engineer / Test Lead",
-        "email": "phamhoailinh1995@gmail.com",
+        "email": "longphamhoang108@gmail.com",
         "telephone": "+84559004399",
         "url": "https://victorpham1995.github.io/portfolio/",
         "image": "https://victorpham1995.github.io/portfolio/assets/asset/myself/main_01_preview_dark.png",
@@ -117,7 +119,7 @@
         "@id": "https://victorpham1995.github.io/portfolio/#website",
         "url": "https://victorpham1995.github.io/portfolio/",
         "name": "Victor Pham Portfolio",
-        "description": "Senior QA Engineer & Test Lead Portfolio - Victor Pham (Pham Hoai Linh)",
+        "description": "Senior QA Engineer & Test Lead Portfolio - Victor Pham (Pham Hoang Long)",
         "publisher": {
           "@id": "https://victorpham1995.github.io/portfolio/#person"
         }
@@ -126,9 +128,32 @@
   }
   </script>
 
-  <meta name="theme-color" content="#070B17">
+  <meta name="theme-color" content="#0A0A0C">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="shortcut icon" type="image/png" href="favicon.png">
+
+  <!-- FOUC-free System Theme Mode Bootstrap -->
+  <script>
+    (function () {
+      var mode = 'system';
+      try {
+        var saved = localStorage.getItem('portfolio_theme_mode');
+        if (saved === 'system' || saved === 'dark' || saved === 'light') {
+          mode = saved;
+        }
+      } catch (e) {}
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var palette = mode === 'dark' || (mode === 'system' && prefersDark) ? 'obsidian' : 'paper';
+      window.__initialThemeMode = mode;
+      window.__initialPalette = palette;
+      var metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) {
+        metaTheme.setAttribute('content', palette === 'paper' ? '#F6F4EF' : '#0A0A0C');
+      }
+    })();
+  </script>
 
   <!-- Typography: Google Fonts Outfit & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -136,29 +161,71 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap">
 
   <style>
-    /* ────────────────────────── FLUTTER DESIGN TOKENS ────────────────────────── */
-    :root {
-      --bg: #070B17;
-      --bgElevated: #0D1326;
-      --surface: rgba(255, 255, 255, 0.08);
-      --border: rgba(255, 255, 255, 0.12);
+    
+    /* ────────────────────────── DESIGN TOKENS: PAIR 1 (SWISS OBSIDIAN <-> WARM PAPER) ────────────────────────── */
+    body[data-palette="obsidian"] {
+      --bg: #0A0A0C;
+      --bg-rgb: 10, 10, 12;
+      --bgElevated: #121215;
+      --elevated-rgb: 18, 18, 21;
+      --surface: rgba(255, 255, 255, 0.055);
+      --border: rgba(255, 255, 255, 0.10);
       --border-subtle: rgba(255, 255, 255, 0.06);
 
-      --textMain: #F1F5FF;
-      --textMuted: #94A3C4;
-      --textFaint: #5B6885;
+      --textMain: #F4F4F5;
+      --textMuted: #A1A1AA;
+      --textFaint: #8A8A94;
 
-      --primary: #6C7BFF;   /* Indigo */
-      --secondary: #22D3EE; /* Cyan */
-      --accent: #C084FC;    /* Violet */
-      --success: #34D399;   /* Emerald */
+      --primary: #10B981;
+      --primary-rgb: 16, 185, 129;
+      --primary-dark-rgb: 6, 78, 59;
+      --accent: #34D399;
+      --accent-rgb: 52, 211, 153;
+      --secondary: #10B981;
+      --secondary-rgb: 16, 185, 129;
+      --success: #34D399;
+      --chipText: #E4E4E7;
+      --onBrand: #041E15;
 
-      --brandGradient: linear-gradient(135deg, #6C7BFF 0%, #C084FC 50%, #22D3EE 100%);
-      --brandGradientH: linear-gradient(90deg, #6C7BFF 0%, #C084FC 50%, #22D3EE 100%);
+      --brandGradient: #10B981;
+      --brandGradientH: #10B981;
 
       --maxContent: 1160px;
       --font-body: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      --font-heading: 'Outfit', sans-serif;
+      --font-heading: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: 'Fira Code', monospace;
+    }
+
+    body[data-palette="paper"] {
+      --bg: #F6F4EF;
+      --bg-rgb: 246, 244, 239;
+      --bgElevated: #FFFFFF;
+      --elevated-rgb: 255, 255, 255;
+      --surface: rgba(24, 23, 21, 0.04);
+      --border: rgba(24, 23, 21, 0.11);
+      --border-subtle: rgba(24, 23, 21, 0.06);
+
+      --textMain: #181715;
+      --textMuted: #524E49;
+      --textFaint: #6B6660;
+
+      --primary: #0F766E;
+      --primary-rgb: 15, 118, 110;
+      --primary-dark-rgb: 17, 94, 89;
+      --accent: #0F766E;
+      --accent-rgb: 15, 118, 110;
+      --secondary: #0F766E;
+      --secondary-rgb: 15, 118, 110;
+      --success: #047857;
+      --chipText: #181715;
+      --onBrand: #FFFFFF;
+
+      --brandGradient: #0F766E;
+      --brandGradientH: #0F766E;
+
+      --maxContent: 1160px;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-heading: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       --font-mono: 'Fira Code', monospace;
     }
 
@@ -172,9 +239,7 @@
 
     html {
       scroll-behavior: smooth;
-      background-color: var(--bg);
-      color: var(--textMain);
-      font-family: var(--font-body);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
     body {
@@ -223,7 +288,7 @@
       height: 44vw;
       top: -10vw;
       left: 10vw;
-      background: radial-gradient(circle, rgba(108, 123, 255, 0.16) 0%, rgba(108, 123, 255, 0) 70%);
+      background: radial-gradient(circle, rgba(var(--primary-rgb), 0.16) 0%, rgba(var(--primary-rgb), 0) 70%);
       animation-duration: 22s;
     }
 
@@ -232,7 +297,7 @@
       height: 38vw;
       top: 30vh;
       right: -5vw;
-      background: radial-gradient(circle, rgba(192, 132, 252, 0.14) 0%, rgba(192, 132, 252, 0) 70%);
+      background: radial-gradient(circle, rgba(var(--accent-rgb), 0.14) 0%, rgba(var(--accent-rgb), 0) 70%);
       animation-duration: 26s;
     }
 
@@ -241,7 +306,7 @@
       height: 48vw;
       bottom: -15vw;
       left: 20vw;
-      background: radial-gradient(circle, rgba(34, 211, 238, 0.15) 0%, rgba(34, 211, 238, 0) 70%);
+      background: radial-gradient(circle, rgba(var(--secondary-rgb), 0.15) 0%, rgba(var(--secondary-rgb), 0) 70%);
       animation-duration: 28s;
     }
 
@@ -277,7 +342,7 @@
     /* ────────────────────────── GLASS CARD COMPONENT ────────────────────────── */
     .glass-card {
       position: relative;
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.015) 100%), rgba(13, 19, 38, 0.60);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.015) 100%), rgba(var(--elevated-rgb), 0.60);
       border: 1px solid var(--border);
       border-radius: 20px;
       backdrop-filter: blur(16px);
@@ -287,9 +352,9 @@
 
     .glass-card.hoverable:hover {
       transform: translateY(-6px);
-      box-shadow: 0 18px 40px -8px rgba(108, 123, 255, 0.28);
-      border-color: rgba(108, 123, 255, 0.55);
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.015) 100%), rgba(13, 19, 38, 0.82);
+      box-shadow: 0 18px 40px -8px rgba(var(--primary-rgb), 0.28);
+      border-color: rgba(var(--primary-rgb), 0.55);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.015) 100%), rgba(var(--elevated-rgb), 0.82);
     }
 
     /* ────────────────────────── SKILL CHIP COMPONENT ────────────────────────── */
@@ -300,9 +365,9 @@
       border-radius: 999px;
       font-size: 13.5px;
       font-weight: 600;
-      color: #B9C2FF;
-      background: rgba(108, 123, 255, 0.10);
-      border: 1px solid rgba(108, 123, 255, 0.30);
+      color: var(--chipText);
+      background: rgba(var(--primary-rgb), 0.10);
+      border: 1px solid rgba(var(--primary-rgb), 0.30);
       transition: all 200ms ease;
       cursor: default;
       user-select: none;
@@ -315,9 +380,9 @@
 
     .skill-chip:hover {
       background: var(--brandGradient);
-      color: #FFFFFF;
+      color: var(--onBrand);
       border-color: transparent;
-      box-shadow: 0 4px 14px rgba(108, 123, 255, 0.40);
+      box-shadow: 0 4px 14px rgba(var(--primary-rgb), 0.40);
       transform: translateY(-1px);
     }
 
@@ -384,8 +449,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: linear-gradient(135deg, rgba(108, 123, 255, 0.25), rgba(34, 211, 238, 0.15));
-      border: 1px solid rgba(108, 123, 255, 0.35);
+      background: linear-gradient(135deg, rgba(var(--primary-rgb), 0.25), rgba(var(--secondary-rgb), 0.15));
+      border: 1px solid rgba(var(--primary-rgb), 0.35);
       color: var(--secondary);
       flex-shrink: 0;
     }
@@ -430,7 +495,7 @@
       font-family: var(--font-body);
       font-size: 15.5px;
       font-weight: 600;
-      color: #FFFFFF;
+      color: var(--onBrand);
       cursor: pointer;
       border: none;
       transition: all 220ms ease-out;
@@ -446,24 +511,24 @@
 
     .btn.solid {
       background: var(--brandGradient);
-      box-shadow: 0 8px 18px rgba(108, 123, 255, 0.30);
+      box-shadow: 0 8px 18px rgba(var(--primary-rgb), 0.30);
     }
 
     .btn.solid:hover {
       transform: translateY(-2px);
-      box-shadow: 0 8px 28px rgba(108, 123, 255, 0.55);
+      box-shadow: 0 8px 28px rgba(var(--primary-rgb), 0.55);
     }
 
     .btn.outlined {
       background: rgba(255, 255, 255, 0.03);
       border: 1px solid var(--border);
-      color: #FFFFFF;
+      color: var(--textMain);
     }
 
     .btn.outlined:hover {
       transform: translateY(-2px);
       background: rgba(255, 255, 255, 0.08);
-      border-color: rgba(108, 123, 255, 0.70);
+      border-color: rgba(var(--primary-rgb), 0.70);
     }
 
     .btn svg {
@@ -489,7 +554,7 @@
     }
 
     .top-nav-bar.scrolled {
-      background-color: rgba(7, 11, 23, 0.75);
+      background-color: rgba(var(--bg-rgb), 0.75);
       border-bottom: 1px solid var(--border);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
@@ -527,7 +592,7 @@
       align-items: center;
       justify-content: center;
       font-weight: 800;
-      color: #FFFFFF;
+      color: var(--onBrand);
       font-size: 15px;
       font-family: var(--font-heading);
     }
@@ -935,7 +1000,7 @@
       width: 420px;
       height: 420px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(49, 46, 129, 0.20) 0%, rgba(49, 46, 129, 0) 70%);
+      background: radial-gradient(circle, rgba(var(--primary-dark-rgb), 0.20) 0%, rgba(var(--primary-dark-rgb), 0) 70%);
       pointer-events: none;
     }
 
@@ -979,9 +1044,9 @@
       align-items: center;
       gap: 8px;
       padding: 9px 14px;
-      background: rgba(13, 19, 38, 0.94);
+      background: rgba(var(--elevated-rgb), 0.94);
       border-radius: 14px;
-      border: 1px solid rgba(108, 123, 255, 0.40);
+      border: 1px solid rgba(var(--primary-rgb), 0.40);
       box-shadow: 0 10px 20px rgba(0, 0, 0, 0.50);
       font-weight: 700;
       font-size: 12.5px;
@@ -1039,12 +1104,12 @@
 
     .test-runner-card {
       position: relative;
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015)), rgba(13, 19, 38, 0.88);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015)), rgba(var(--elevated-rgb), 0.88);
       border: 1px solid var(--border);
       border-radius: 16px;
       overflow: hidden;
       backdrop-filter: blur(20px);
-      box-shadow: 0 0 50px -12px rgba(108, 123, 255, 0.28), 0 20px 40px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 0 50px -12px rgba(var(--primary-rgb), 0.28), 0 20px 40px rgba(0, 0, 0, 0.65);
     }
 
     .test-runner-chrome {
@@ -1284,7 +1349,7 @@
       align-items: center;
       justify-content: space-between;
       padding: 24px 32px;
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.01) 100%), rgba(13, 19, 38, 0.60);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.01) 100%), rgba(var(--elevated-rgb), 0.60);
       border: 1px solid var(--border);
       border-radius: 20px;
       backdrop-filter: blur(16px);
@@ -1390,7 +1455,7 @@
       width: 240px;
       height: 240px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(108, 123, 255, 0.35) 0%, rgba(34, 211, 238, 0.15) 50%, transparent 70%);
+      background: radial-gradient(circle, rgba(var(--primary-rgb), 0.35) 0%, rgba(var(--secondary-rgb), 0.15) 50%, transparent 70%);
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
@@ -1416,8 +1481,8 @@
       gap: 8px;
       padding: 8px 16px;
       border-radius: 16px;
-      background: rgba(13, 19, 38, 0.90);
-      border: 1px solid rgba(108, 123, 255, 0.40);
+      background: rgba(var(--elevated-rgb), 0.90);
+      border: 1px solid rgba(var(--primary-rgb), 0.40);
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.30);
       font-size: 13.5px;
       font-weight: 700;
@@ -1435,8 +1500,8 @@
     .quote-card {
       padding: 20px;
       border-radius: 16px;
-      border-left: 3px solid rgba(34, 211, 238, 0.80);
-      background: rgba(34, 211, 238, 0.05);
+      border-left: 3px solid rgba(var(--secondary-rgb), 0.80);
+      background: rgba(var(--secondary-rgb), 0.05);
       font-size: 15.5px;
       font-style: italic;
       line-height: 1.6;
@@ -1547,13 +1612,13 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      box-shadow: 0 6px 18px rgba(108, 123, 255, 0.35);
+      box-shadow: 0 6px 18px rgba(var(--primary-rgb), 0.35);
     }
 
     .service-card-icon svg {
       width: 26px;
       height: 26px;
-      fill: #FFFFFF;
+      fill: var(--onBrand);
     }
 
     .service-card-title {
@@ -1679,7 +1744,7 @@
       width: 320px;
       height: 320px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(34, 211, 238, 0.25) 0%, rgba(108, 123, 255, 0.15) 50%, transparent 70%);
+      background: radial-gradient(circle, rgba(var(--secondary-rgb), 0.25) 0%, rgba(var(--primary-rgb), 0.15) 50%, transparent 70%);
       pointer-events: none;
     }
 
@@ -1701,7 +1766,7 @@
       gap: 10px;
       padding: 9px 14px;
       border-radius: 16px;
-      background: rgba(13, 19, 38, 0.94);
+      background: rgba(var(--elevated-rgb), 0.94);
       backdrop-filter: blur(14px);
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
       z-index: 3;
@@ -1740,14 +1805,14 @@
       position: absolute;
       top: 150px;
       left: -32px;
-      border: 1.2px solid rgba(34, 211, 238, 0.45);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55), 0 4px 16px -2px rgba(34, 211, 238, 0.20);
+      border: 1.2px solid rgba(var(--secondary-rgb), 0.45);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55), 0 4px 16px -2px rgba(var(--secondary-rgb), 0.20);
       animation: floatBadgeCommitmentLeft 3600ms ease-in-out infinite alternate;
     }
 
     .badge-commitment-left .floating-skill-badge-icon {
-      background: rgba(34, 211, 238, 0.15);
-      border: 1px solid rgba(34, 211, 238, 0.35);
+      background: rgba(var(--secondary-rgb), 0.15);
+      border: 1px solid rgba(var(--secondary-rgb), 0.35);
     }
     .badge-commitment-left .floating-skill-badge-icon svg {
       fill: var(--secondary);
@@ -1831,8 +1896,8 @@
       bottom: -32px;
       left: calc(50% - 1px);
       width: 2px;
-      background: linear-gradient(to bottom, rgba(157, 126, 253, 0.85) 0%, rgba(192, 132, 252, 0.85) 50%, rgba(112, 172, 245, 0.85) 100%);
-      box-shadow: 0 0 8px rgba(108, 123, 255, 0.35);
+      background: linear-gradient(to bottom, rgba(var(--accent-rgb), 0.85) 0%, rgba(var(--accent-rgb), 0.85) 50%, rgba(var(--secondary-rgb), 0.85) 100%);
+      box-shadow: 0 0 8px rgba(var(--primary-rgb), 0.35);
       z-index: 1;
       transition: all 250ms ease;
     }
@@ -1840,14 +1905,14 @@
     .timeline-entry:first-child .timeline-line {
       top: 35px;
       bottom: -32px;
-      background: linear-gradient(to bottom, rgba(108, 123, 255, 0.90) 0%, rgba(157, 126, 253, 0.85) 100%);
+      background: linear-gradient(to bottom, rgba(var(--primary-rgb), 0.90) 0%, rgba(var(--accent-rgb), 0.85) 100%);
     }
 
     .timeline-entry:last-child .timeline-line {
       top: 0;
       height: 35px;
       bottom: auto;
-      background: linear-gradient(to bottom, rgba(112, 172, 245, 0.85) 0%, rgba(34, 211, 238, 0.90) 100%);
+      background: linear-gradient(to bottom, rgba(var(--secondary-rgb), 0.85) 0%, rgba(var(--secondary-rgb), 0.90) 100%);
     }
 
     .timeline-dot {
@@ -1863,23 +1928,23 @@
       align-items: center;
       justify-content: center;
       z-index: 2;
-      box-shadow: 0 0 12px rgba(108, 123, 255, 0.50);
+      box-shadow: 0 0 12px rgba(var(--primary-rgb), 0.50);
       transition: all 250ms ease;
     }
 
     .timeline-entry:first-child .timeline-dot {
-      box-shadow: 0 0 16px rgba(108, 123, 255, 0.75);
-      border-color: #8B99FF;
+      box-shadow: 0 0 16px rgba(var(--primary-rgb), 0.75);
+      border-color: var(--chipText);
     }
 
     .timeline-entry:hover .timeline-dot {
       border-color: var(--secondary);
-      box-shadow: 0 0 18px rgba(34, 211, 238, 0.80);
+      box-shadow: 0 0 18px rgba(var(--secondary-rgb), 0.80);
       transform: scale(1.15);
     }
 
     .timeline-entry:hover .timeline-line {
-      box-shadow: 0 0 12px rgba(34, 211, 238, 0.60);
+      box-shadow: 0 0 12px rgba(var(--secondary-rgb), 0.60);
     }
 
     .timeline-dot-inner {
@@ -1985,7 +2050,7 @@
     .job-market-tag {
       padding: 3px 10px;
       border-radius: 6px;
-      background: rgba(192, 132, 252, 0.12);
+      background: rgba(var(--accent-rgb), 0.12);
       font-size: 12px;
       font-weight: 600;
       color: var(--accent);
@@ -2174,8 +2239,8 @@
     }
 
     .coverflow-card.is-center {
-      border: 1.8px solid rgba(34, 211, 238, 0.90);
-      box-shadow: 0 12px 32px rgba(34, 211, 238, 0.32), 0 8px 22px rgba(0, 0, 0, 0.65);
+      border: 1.8px solid rgba(var(--secondary-rgb), 0.90);
+      box-shadow: 0 12px 32px rgba(var(--secondary-rgb), 0.32), 0 8px 22px rgba(0, 0, 0, 0.65);
       z-index: 10;
     }
 
@@ -2192,7 +2257,7 @@
       right: 10px;
       padding: 3.5px 8px;
       border-radius: 6px;
-      background: rgba(7, 11, 23, 0.85);
+      background: rgba(var(--bg-rgb), 0.85);
       border: 1px solid rgba(255, 255, 255, 0.20);
       font-size: 11px;
       font-weight: 700;
@@ -2200,7 +2265,7 @@
     }
 
     .coverflow-card.is-center .coverflow-year-badge {
-      border-color: rgba(34, 211, 238, 0.80);
+      border-color: rgba(var(--secondary-rgb), 0.80);
       color: var(--secondary);
     }
 
@@ -2211,8 +2276,8 @@
       width: 28px;
       height: 28px;
       border-radius: 50%;
-      background: rgba(7, 11, 23, 0.75);
-      border: 1px solid rgba(34, 211, 238, 0.50);
+      background: rgba(var(--bg-rgb), 0.75);
+      border: 1px solid rgba(var(--secondary-rgb), 0.50);
       display: none;
       align-items: center;
       justify-content: center;
@@ -2247,8 +2312,8 @@
     .award-caption-year {
       padding: 3px 8px;
       border-radius: 6px;
-      background: rgba(34, 211, 238, 0.15);
-      border: 1px solid rgba(34, 211, 238, 0.60);
+      background: rgba(var(--secondary-rgb), 0.15);
+      border: 1px solid rgba(var(--secondary-rgb), 0.60);
       font-size: 12px;
       font-weight: 700;
       color: var(--secondary);
@@ -2287,7 +2352,7 @@
     .coverflow-dot.active {
       width: 26px;
       background: linear-gradient(90deg, var(--primary), var(--secondary));
-      box-shadow: 0 2px 10px rgba(108, 123, 255, 0.55);
+      box-shadow: 0 2px 10px rgba(var(--primary-rgb), 0.55);
     }
 
     /* Lightbox Modal */
@@ -2334,7 +2399,7 @@
       background: var(--brandGradient);
       font-size: 13px;
       font-weight: 700;
-      color: #FFFFFF;
+      color: var(--onBrand);
     }
 
     .lightbox-title-wrap {
@@ -2397,8 +2462,8 @@
 
     .contact-container-card {
       border-radius: 28px;
-      background: linear-gradient(135deg, rgba(108, 123, 255, 0.22) 0%, rgba(192, 132, 252, 0.12) 50%, rgba(34, 211, 238, 0.18) 100%), rgba(13, 19, 38, 0.70);
-      border: 1px solid rgba(108, 123, 255, 0.35);
+      background: linear-gradient(135deg, rgba(var(--primary-rgb), 0.22) 0%, rgba(var(--accent-rgb), 0.12) 50%, rgba(var(--secondary-rgb), 0.18) 100%), rgba(var(--elevated-rgb), 0.70);
+      border: 1px solid rgba(var(--primary-rgb), 0.35);
       padding: 48px 52px;
       display: flex;
       flex-direction: column;
@@ -2476,7 +2541,7 @@
       align-items: center;
       padding: 14px 16px;
       border-radius: 16px;
-      background: rgba(13, 19, 38, 0.55);
+      background: rgba(var(--elevated-rgb), 0.55);
       border: 1.2px solid var(--border);
       text-align: left;
       cursor: pointer;
@@ -2485,23 +2550,23 @@
     }
 
     .contact-tile:hover {
-      background: rgba(13, 19, 38, 0.85);
+      background: rgba(var(--elevated-rgb), 0.85);
       transform: translateY(-2px);
     }
 
     .contact-tile.email:hover {
-      border-color: rgba(108, 123, 255, 0.65);
-      box-shadow: 0 4px 18px rgba(108, 123, 255, 0.22);
+      border-color: rgba(var(--primary-rgb), 0.65);
+      box-shadow: 0 4px 18px rgba(var(--primary-rgb), 0.22);
     }
 
     .contact-tile.phone:hover {
-      border-color: rgba(34, 211, 238, 0.65);
-      box-shadow: 0 4px 18px rgba(34, 211, 238, 0.22);
+      border-color: rgba(var(--secondary-rgb), 0.65);
+      box-shadow: 0 4px 18px rgba(var(--secondary-rgb), 0.22);
     }
 
     .contact-tile.linkedin:hover {
-      border-color: rgba(56, 189, 248, 0.65);
-      box-shadow: 0 4px 18px rgba(56, 189, 248, 0.22);
+      border-color: rgba(var(--secondary-rgb), 0.65);
+      box-shadow: 0 4px 18px rgba(var(--secondary-rgb), 0.22);
     }
 
     .contact-tile-icon-box {
@@ -2584,7 +2649,7 @@
       width: 48px;
       height: 48px;
       border-radius: 50%;
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%), rgba(13, 19, 38, 0.82);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%), rgba(var(--elevated-rgb), 0.82);
       border: 1px solid var(--border);
       backdrop-filter: blur(16px);
       display: flex;
@@ -2609,9 +2674,10 @@
     .back-to-top-btn:hover {
       background: var(--brandGradient);
       border-color: transparent;
-      box-shadow: 0 6px 20px rgba(108, 123, 255, 0.50);
+      box-shadow: 0 6px 20px rgba(var(--primary-rgb), 0.50);
       transform: scale(1.08) translateY(-2px);
     }
+    .back-to-top-btn:hover { color: var(--onBrand); }
 
     .back-to-top-btn svg {
       width: 22px;
@@ -2629,9 +2695,9 @@
       top: 84px;
       left: 50%;
       transform: translateX(-50%) translateY(-24px);
-      background: #0D1326;
-      border: 1.5px solid #22D3EE;
-      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.90), 0 0 25px rgba(34, 211, 238, 0.50);
+      background: var(--bgElevated);
+      border: 1.5px solid var(--secondary);
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.90), 0 0 25px rgba(var(--secondary-rgb), 0.50);
       backdrop-filter: blur(24px);
       -webkit-backdrop-filter: blur(24px);
       border-radius: 999px;
@@ -2657,15 +2723,15 @@
     .security-toast-icon {
       width: 18px;
       height: 18px;
-      fill: #22D3EE;
+      fill: var(--secondary);
       flex-shrink: 0;
-      filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.8));
+      filter: drop-shadow(0 0 6px rgba(var(--secondary-rgb), 0.8));
     }
 
     .security-shield-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(7, 11, 23, 0.92);
+      background: rgba(var(--bg-rgb), 0.92);
       backdrop-filter: blur(28px);
       -webkit-backdrop-filter: blur(28px);
       z-index: 999998;
@@ -2678,12 +2744,12 @@
     .security-shield-box {
       max-width: 480px;
       width: 100%;
-      background: rgba(13, 19, 38, 0.95);
-      border: 1px solid rgba(108, 123, 255, 0.50);
+      background: rgba(var(--elevated-rgb), 0.95);
+      border: 1px solid rgba(var(--primary-rgb), 0.50);
       border-radius: 20px;
       padding: 36px 32px;
       text-align: center;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.80), 0 0 35px rgba(108, 123, 255, 0.30);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.80), 0 0 35px rgba(var(--primary-rgb), 0.30);
     }
 
     .security-shield-icon {
@@ -2691,18 +2757,18 @@
       height: 64px;
       margin: 0 auto 20px;
       border-radius: 50%;
-      background: linear-gradient(135deg, rgba(108, 123, 255, 0.20), rgba(34, 211, 238, 0.20));
-      border: 1px solid rgba(34, 211, 238, 0.50);
+      background: linear-gradient(135deg, rgba(var(--primary-rgb), 0.20), rgba(var(--secondary-rgb), 0.20));
+      border: 1px solid rgba(var(--secondary-rgb), 0.50);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 0 20px rgba(34, 211, 238, 0.40);
+      box-shadow: 0 0 20px rgba(var(--secondary-rgb), 0.40);
     }
 
     .security-shield-icon svg {
       width: 32px;
       height: 32px;
-      fill: #22D3EE;
+      fill: var(--secondary);
     }
 
     .security-shield-box h3 {
@@ -2725,11 +2791,11 @@
       align-items: center;
       gap: 8px;
       padding: 6px 16px;
-      background: rgba(34, 211, 238, 0.10);
-      border: 1px solid rgba(34, 211, 238, 0.30);
+      background: rgba(var(--secondary-rgb), 0.10);
+      border: 1px solid rgba(var(--secondary-rgb), 0.30);
       border-radius: 999px;
       font-size: 12px;
-      color: #22D3EE;
+      color: var(--secondary);
       font-family: monospace;
       letter-spacing: 0.5px;
     }
@@ -2740,9 +2806,306 @@
       user-select: none;
       -webkit-user-select: none;
     }
-  </style>
+  
+    /* ────────────────────── DE-AI STUDIO COLOR DISCIPLINE & ACCESSIBILITY ────────────────────── */
+    .theme-switching,
+    .theme-switching * {
+      transition: none !important;
+    }
+
+    a:focus-visible,
+    button:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .aurora-orb, .hero-photo-float, .terminal-pulse { animation: none !important; }
+    }
+
+    .aurora-orb {
+      display: none;
+    }
+
+    .aurora-grid {
+      opacity: 0.45;
+    }
+
+    .hero-ambient-aura {
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.03) 0%, transparent 70%);
+    }
+
+    .gradient-text {
+      background: none !important;
+      -webkit-background-clip: border-box !important;
+      -webkit-text-fill-color: currentColor !important;
+      color: var(--textMain);
+    }
+
+    .section-index {
+      background: none !important;
+      -webkit-background-clip: border-box !important;
+      -webkit-text-fill-color: currentColor !important;
+      color: var(--accent);
+    }
+
+    .glass-card {
+      background: rgba(var(--elevated-rgb), 0.72);
+      box-shadow: inset 1px 1px 1px rgba(255, 255, 255, 0.06), 0 8px 24px -8px rgba(0, 0, 0, 0.40);
+    }
+
+    .glass-card.hoverable:hover {
+      background: rgba(var(--elevated-rgb), 0.86);
+      border-color: rgba(var(--primary-rgb), 0.40);
+      box-shadow: inset 1px 1px 1px rgba(255, 255, 255, 0.10), 0 14px 32px -10px rgba(0, 0, 0, 0.52);
+    }
+
+    .btn.solid {
+      background: var(--primary);
+      color: var(--onBrand);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+    }
+
+    .btn.solid:hover {
+      filter: brightness(1.07);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.36);
+    }
+
+    .btn.outlined:hover {
+      border-color: rgba(var(--primary-rgb), 0.50);
+    }
+
+    .nav-logo-box {
+      background: var(--textMain);
+      color: var(--bg);
+    }
+
+    .service-card-icon {
+      background: var(--surface) !important;
+      border: 1px solid var(--border);
+      box-shadow: none;
+    }
+
+    .service-card-icon svg {
+      fill: var(--accent);
+    }
+
+    .commitment-number-circle {
+      background: rgba(var(--primary-rgb), 0.12) !important;
+      border: 1px solid rgba(var(--primary-rgb), 0.35);
+      color: var(--accent);
+      box-shadow: none;
+    }
+
+    .skill-chip {
+      color: var(--textMain);
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .skill-chip:hover {
+      background: rgba(var(--primary-rgb), 0.12);
+      color: var(--accent);
+      border-color: rgba(var(--primary-rgb), 0.45);
+      box-shadow: none;
+    }
+
+    .test-runner-card {
+      box-shadow: 0 18px 42px -10px rgba(0, 0, 0, 0.55);
+    }
+
+    .floating-hero-badge {
+      border-color: var(--border);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
+    }
+
+    .floating-hero-badge svg {
+      fill: var(--primary);
+    }
+
+    .timeline-dot,
+    .timeline-line,
+    .coverflow-dot.active {
+      box-shadow: none;
+    }
+
+    .timeline-entry:first-child .timeline-dot,
+    .timeline-entry:hover .timeline-dot {
+      box-shadow: 0 0 0 4px rgba(var(--primary-rgb), 0.16);
+    }
+
+    .coverflow-card.is-center {
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.48);
+    }
+
+    .contact-tile:hover {
+      box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.45);
+    }
+
+    .back-to-top-btn:hover {
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42);
+    }
+
+    /* ────────────────────── WARM PAPER LIGHT MODE OVERRIDES ────────────────────── */
+    body[data-palette="paper"] .aurora-grid {
+      background-image: radial-gradient(rgba(24, 23, 21, 0.08) 1.1px, transparent 1.1px);
+      opacity: 0.7;
+    }
+
+    body[data-palette="paper"] .hero-ambient-aura {
+      background: radial-gradient(circle, rgba(24, 23, 21, 0.04) 0%, transparent 70%);
+    }
+
+    body[data-palette="paper"] .hero-orbital-ring {
+      border-color: rgba(24, 23, 21, 0.08);
+    }
+
+    body[data-palette="paper"] .top-nav-bar.scrolled {
+      background: rgba(246, 244, 239, 0.86);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 4px 16px rgba(24, 23, 21, 0.05);
+    }
+
+    body[data-palette="paper"] .mobile-drawer {
+      background: rgba(255, 255, 255, 0.96);
+      border-left: 1px solid var(--border);
+    }
+
+    body[data-palette="paper"] .glass-card {
+      background: rgba(255, 255, 255, 0.82);
+      border-color: rgba(24, 23, 21, 0.11);
+      box-shadow: inset 1px 1px 1px rgba(255, 255, 255, 0.95), 0 8px 24px -10px rgba(24, 23, 21, 0.09);
+    }
+
+    body[data-palette="paper"] .glass-card.hoverable:hover {
+      background: rgba(255, 255, 255, 0.96);
+      border-color: rgba(15, 118, 110, 0.42);
+      box-shadow: inset 1px 1px 1px rgba(255, 255, 255, 1), 0 14px 32px -12px rgba(24, 23, 21, 0.14);
+    }
+
+    body[data-palette="paper"] .btn.outlined {
+      background: rgba(255, 255, 255, 0.75);
+      border-color: rgba(24, 23, 21, 0.18);
+      color: var(--textMain);
+    }
+
+    body[data-palette="paper"] .btn.outlined:hover {
+      background: #FFFFFF;
+      border-color: rgba(15, 118, 110, 0.55);
+    }
+
+    body[data-palette="paper"] .floating-hero-badge {
+      background: rgba(255, 255, 255, 0.92);
+      border-color: rgba(24, 23, 21, 0.12);
+      box-shadow: 0 10px 24px rgba(24, 23, 21, 0.10);
+      color: var(--textMain);
+    }
+
+    body[data-palette="paper"] .test-runner-card {
+      background: #141618;
+      border-color: #2A2E33;
+      box-shadow: 0 18px 40px -12px rgba(24, 23, 21, 0.24);
+    }
+
+    body[data-palette="paper"] .test-runner-chrome {
+      background: #1B1E22;
+      border-bottom-color: #2A2E33;
+    }
+
+    body[data-palette="paper"] .chrome-title,
+    body[data-palette="paper"] .test-line-desc,
+    body[data-palette="paper"] .test-runner-status {
+      color: #9DA7B3;
+    }
+
+    body[data-palette="paper"] .test-line-name {
+      color: #E6EDF3;
+    }
+
+    body[data-palette="paper"] .test-line.shown .test-line-icon svg,
+    body[data-palette="paper"] .test-runner-status.done {
+      color: #34D399;
+      fill: #34D399;
+    }
+
+    body[data-palette="paper"] .coverflow-dot {
+      background: rgba(24, 23, 21, 0.18);
+    }
+
+    body[data-palette="paper"] .award-caption-year {
+      background: rgba(15, 118, 110, 0.10);
+      border-color: rgba(15, 118, 110, 0.35);
+    }
+
+    body[data-palette="paper"] .contact-tile:hover {
+      box-shadow: 0 10px 24px -10px rgba(24, 23, 21, 0.12);
+    }
+
+    body[data-palette="paper"] .back-to-top-btn {
+      background: rgba(255, 255, 255, 0.88);
+      border-color: rgba(24, 23, 21, 0.14);
+      box-shadow: 0 6px 18px rgba(24, 23, 21, 0.12);
+    }
+
+    /* ────────────────────── NAVBAR & DRAWER THEME MODE TOGGLE ────────────────────── */
+    .theme-mode-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-width: 40px;
+      height: 40px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--textMuted);
+      font-family: var(--font-body);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out, transform 120ms ease-out;
+    }
+
+    .theme-mode-btn:hover {
+      color: var(--textMain);
+      border-color: rgba(var(--primary-rgb), 0.50);
+    }
+
+    .theme-mode-btn:active {
+      transform: scale(0.96);
+    }
+
+    .theme-mode-btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .mobile-theme-btn {
+      width: 100%;
+      min-height: 44px;
+      margin-bottom: 10px;
+      justify-content: space-between;
+      padding: 0 14px;
+    }
+
+    body[data-palette="paper"] .theme-mode-btn {
+      background: rgba(255, 255, 255, 0.78);
+      border-color: rgba(24, 23, 21, 0.16);
+      color: var(--textMain);
+    }
+</style>
 </head>
-<body>
+<body data-palette="obsidian">
+  <script>
+    (function () {
+      if (window.__initialPalette) {
+        document.body.setAttribute('data-palette', window.__initialPalette);
+      }
+    })();
+  </script>
 
   <!-- Client Security HUD Toast Notification -->
   <div id="securityToast" class="security-toast">
@@ -2768,9 +3131,9 @@
   <svg width="0" height="0" style="position:absolute">
     <defs>
       <linearGradient id="brandGradientSvg" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#6C7BFF" />
-        <stop offset="50%" stop-color="#C084FC" />
-        <stop offset="100%" stop-color="#22D3EE" />
+        <stop offset="0%" stop-color="var(--primary)" />
+        <stop offset="50%" stop-color="var(--accent)" />
+        <stop offset="100%" stop-color="var(--secondary)" />
       </linearGradient>
     </defs>
   </svg>
@@ -2815,6 +3178,10 @@
       </nav>
 
       <div class="nav-actions">
+        <button type="button" id="themeModeBtn" class="theme-mode-btn" aria-label="Theme mode: System" title="Switch theme mode (System / Dark / Light)">
+          <span id="themeModeIcon" aria-hidden="true"></span>
+          <span id="themeModeLabel">System</span>
+        </button>
         <a class="btn outlined compact" href="Victor_Pham_CV.pdf" target="_blank" rel="noopener">
           Download CV
           <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
@@ -2861,6 +3228,13 @@
       </a>
     </div>
     <div class="drawer-footer">
+      <button type="button" id="mobileThemeModeBtn" class="theme-mode-btn mobile-theme-btn" aria-label="Theme mode: System" title="Switch theme mode (System / Dark / Light)">
+        <span style="display: inline-flex; align-items: center; gap: 8px;">
+          <span id="mobileThemeModeIcon" aria-hidden="true"></span>
+          <span>Theme</span>
+        </span>
+        <span id="mobileThemeModeLabel">System</span>
+      </button>
       <a class="btn solid" style="width: 100%" href="Victor_Pham_CV.pdf" target="_blank" rel="noopener">
         Download CV
         <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
@@ -2896,7 +3270,7 @@
             </div>
 
             <div class="hero-name gradient-text">Victor Pham</div>
-            <div class="hero-realname">(Pham Hoai Linh)</div>
+            <div class="hero-realname">(Pham Hoang Long)</div>
 
             <!-- Rotating Role with Block Cursor -->
             <div class="rotating-role-row">
@@ -3218,7 +3592,7 @@
           <div class="skills-cards-col">
             <!-- Service Card 1 -->
             <div class="glass-card service-card hoverable">
-              <div class="service-card-icon" style="background: linear-gradient(135deg, #6C7BFF, #C084FC);">
+              <div class="service-card-icon" style="background: linear-gradient(135deg, var(--primary), var(--accent));">
                 <svg viewBox="0 0 24 24"><path d="M11.99 18.54l-7.37-5.73L3 14.07l9 7 9-7-1.63-1.27-7.38 5.74zM12 16l7.36-5.73L21 9.07l-9-7-9 7 1.63 1.27L12 16z"/></svg>
               </div>
               <div>
@@ -3231,7 +3605,7 @@
 
             <!-- Service Card 2 -->
             <div class="glass-card service-card hoverable">
-              <div class="service-card-icon" style="background: linear-gradient(135deg, #22D3EE, #6C7BFF);">
+              <div class="service-card-icon" style="background: linear-gradient(135deg, var(--secondary), var(--primary));">
                 <svg viewBox="0 0 24 24"><path d="M22 9V7h-2V5c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-2h2v-2h-2v-2h2v-2h-2V9h2zm-4 10H4V5h14v14zM6 13h5v5H6z"/></svg>
               </div>
               <div>
@@ -3244,7 +3618,7 @@
 
             <!-- Service Card 3 -->
             <div class="glass-card service-card hoverable">
-              <div class="service-card-icon" style="background: linear-gradient(135deg, #C084FC, #22D3EE);">
+              <div class="service-card-icon" style="background: linear-gradient(135deg, var(--accent), var(--secondary));">
                 <svg viewBox="0 0 24 24"><path d="M20.38 8.57l-1.23 1.85a8 8 0 0 1-.22 7.58H5.07A8 8 0 0 1 15.58 6.85l1.85-1.23A10 10 0 0 0 3.35 19a2 2 0 0 0 1.72 1h13.85a2 2 0 0 0 1.74-1 10 10 0 0 0-.28-10.43zM10.59 15.41a2 2 0 0 0 2.83 0l5.66-8.49-8.49 5.66a2 2 0 0 0 0 2.83z"/></svg>
               </div>
               <div>
@@ -3681,7 +4055,7 @@
 
           <!-- Buttons -->
           <div class="contact-cta-row">
-            <a class="btn solid" href="mailto:phamhoailinh1995@gmail.com">
+            <a class="btn solid" href="mailto:longphamhoang108@gmail.com">
               Say hello
               <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
             </a>
@@ -3694,13 +4068,13 @@
           <!-- 4 Contact Tiles Grid -->
           <div class="contact-tiles-grid">
             <!-- Email -->
-            <a class="contact-tile email" href="mailto:phamhoailinh1995@gmail.com">
-              <div class="contact-tile-icon-box" style="background: rgba(108, 123, 255, 0.12); border: 1px solid rgba(108, 123, 255, 0.28);">
+            <a class="contact-tile email" href="mailto:longphamhoang108@gmail.com">
+              <div class="contact-tile-icon-box" style="background: rgba(var(--primary-rgb), 0.12); border: 1px solid rgba(var(--primary-rgb), 0.28);">
                 <svg viewBox="0 0 24 24" style="fill: var(--primary);"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10h5v-2h-5c-4.34 0-8-3.66-8-8s3.66-8 8-8 8 3.66 8 8v1.43c0 .79-.71 1.57-1.5 1.57s-1.5-.78-1.5-1.57V12c0-2.76-2.24-5-5-5s-5 2.24-5 5 2.24 5 5 5c1.38 0 2.64-.56 3.54-1.47.65.89 1.77 1.47 2.96 1.47 1.97 0 3.5-1.6 3.5-3.57V12c0-5.52-4.48-10-10-10zm0 13c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3z"/></svg>
               </div>
               <div class="contact-tile-info">
                 <div class="contact-tile-type">DIRECT EMAIL</div>
-                <div class="contact-tile-val">phamhoailinh1995@gmail.com</div>
+                <div class="contact-tile-val">longphamhoang108@gmail.com</div>
               </div>
               <div class="contact-tile-arrow" style="color: var(--primary);">
                 <svg viewBox="0 0 24 24"><path d="M6 6v2h8.59L5 17.59 6.41 19 16 9.41V18h2V6z"/></svg>
@@ -3709,7 +4083,7 @@
 
             <!-- Phone -->
             <a class="contact-tile phone" href="tel:0559004399">
-              <div class="contact-tile-icon-box" style="background: rgba(34, 211, 238, 0.12); border: 1px solid rgba(34, 211, 238, 0.28);">
+              <div class="contact-tile-icon-box" style="background: rgba(var(--secondary-rgb), 0.12); border: 1px solid rgba(var(--secondary-rgb), 0.28);">
                 <svg viewBox="0 0 24 24" style="fill: var(--secondary);"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
               </div>
               <div class="contact-tile-info">
@@ -3724,20 +4098,20 @@
             <!-- LinkedIn -->
             <a class="contact-tile linkedin" href="https://www.linkedin.com/in/victorpham95/" target="_blank" rel="noopener">
               <div class="contact-tile-icon-box" style="background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.28);">
-                <svg viewBox="0 0 24 24" style="fill: #38BDF8;"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></svg>
+                <svg viewBox="0 0 24 24" style="fill: var(--secondary);"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></svg>
               </div>
               <div class="contact-tile-info">
                 <div class="contact-tile-type">LINKEDIN PROFILE</div>
                 <div class="contact-tile-val">in/victorpham95</div>
               </div>
-              <div class="contact-tile-arrow" style="color: #38BDF8;">
+              <div class="contact-tile-arrow" style="color: var(--secondary);">
                 <svg viewBox="0 0 24 24"><path d="M6 6v2h8.59L5 17.59 6.41 19 16 9.41V18h2V6z"/></svg>
               </div>
             </a>
 
             <!-- Based In -->
             <div class="contact-tile" style="cursor: default;">
-              <div class="contact-tile-icon-box" style="background: rgba(192, 132, 252, 0.12); border: 1px solid rgba(192, 132, 252, 0.28);">
+              <div class="contact-tile-icon-box" style="background: rgba(var(--accent-rgb), 0.12); border: 1px solid rgba(var(--accent-rgb), 0.28);">
                 <svg viewBox="0 0 24 24" style="fill: var(--accent);"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
               </div>
               <div class="contact-tile-info">
@@ -4254,6 +4628,87 @@
           } catch (e) {}
         })();
       }, 800);
+    })();
+  </script>
+
+  <!-- System Theme Mode Controller -->
+  <script>
+    (function () {
+      var navBtn = document.getElementById('themeModeBtn');
+      var navIcon = document.getElementById('themeModeIcon');
+      var navLabel = document.getElementById('themeModeLabel');
+      var mobBtn = document.getElementById('mobileThemeModeBtn');
+      var mobIcon = document.getElementById('mobileThemeModeIcon');
+      var mobLabel = document.getElementById('mobileThemeModeLabel');
+      var metaTheme = document.querySelector('meta[name="theme-color"]');
+      var mql = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+      var ICONS = {
+        system: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>',
+        dark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+        light: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>'
+      };
+
+      var currentMode = window.__initialThemeMode || 'system';
+
+      function resolvePalette(mode) {
+        if (mode === 'dark') return 'obsidian';
+        if (mode === 'light') return 'paper';
+        var prefersDark = mql ? mql.matches : true;
+        return prefersDark ? 'obsidian' : 'paper';
+      }
+
+      function applyThemeMode(mode, persist) {
+        currentMode = mode;
+        var palette = resolvePalette(mode);
+        document.body.classList.add('theme-switching');
+        document.body.setAttribute('data-palette', palette);
+        void document.body.offsetHeight;
+        requestAnimationFrame(function () {
+          document.body.classList.remove('theme-switching');
+        });
+
+        if (metaTheme) {
+          metaTheme.setAttribute('content', palette === 'paper' ? '#F6F4EF' : '#0A0A0C');
+        }
+
+        if (persist) {
+          try { localStorage.setItem('portfolio_theme_mode', mode); } catch (e) {}
+        }
+
+        var iconKey = mode === 'dark' ? 'dark' : (mode === 'light' ? 'light' : 'system');
+        var labelText = mode === 'dark' ? 'Dark' : (mode === 'light' ? 'Light' : 'System');
+        var ariaText = 'Theme mode: ' + labelText + ' (click to cycle)';
+
+        if (navBtn && navIcon && navLabel) {
+          navIcon.innerHTML = ICONS[iconKey];
+          navLabel.textContent = labelText;
+          navBtn.setAttribute('aria-label', ariaText);
+        }
+        if (mobBtn && mobIcon && mobLabel) {
+          mobIcon.innerHTML = ICONS[iconKey];
+          mobLabel.textContent = labelText;
+          mobBtn.setAttribute('aria-label', ariaText);
+        }
+      }
+
+      function cycleMode() {
+        var next = currentMode === 'system' ? 'dark' : (currentMode === 'dark' ? 'light' : 'system');
+        applyThemeMode(next, true);
+      }
+
+      if (navBtn) navBtn.addEventListener('click', cycleMode);
+      if (mobBtn) mobBtn.addEventListener('click', cycleMode);
+
+      if (mql) {
+        var onSystemChange = function () {
+          if (currentMode === 'system') applyThemeMode('system', false);
+        };
+        if (mql.addEventListener) mql.addEventListener('change', onSystemChange);
+        else if (mql.addListener) mql.addListener(onSystemChange);
+      }
+
+      applyThemeMode(currentMode, false);
     })();
   </script>
 </body>
