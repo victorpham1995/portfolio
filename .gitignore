@@ -2,33 +2,22 @@
 .agents/
 AGENTS.md
 
+# Lotus Task Dashboard synced docs & backups
+.lotus-docs/
+.lotus-backups/
+GEMINI.local.md
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
 # Node.js / NPM dependencies & files
 node_modules/
 package-lock.json
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-
-# Flutter & Dart intermediate caches and builds
-.dart_tool/
-.pub-cache/
-.pub/
-.flutter-plugins-dependencies
-flutter_portfolio/
-.last_build_id
-
-# Obsolete Flutter web build outputs
-canvaskit/
-main.dart.js*
-main.dart.wasm*
-main.dart.mjs*
-app.core.js*
-app.bundle.js*
-flutter.js
-flutter_bootstrap.js
-flutter_service_worker.js
-version.json
-manifest.json.gz
 
 # IDE & Editor settings
 .idea/
